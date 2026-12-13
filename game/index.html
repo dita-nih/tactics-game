@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyfall Tactics — Crown of the Drifting Isles</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="logo">⚔ SKYFALL TACTICS</div>
+  <div class="top-mid">
+    <span id="scenario-name">Crown of the Drifting Isles</span>
+    <span id="turn-badge" class="badge">Turn 1</span>
+    <span id="phase-badge" class="badge player">PLAYER PHASE</span>
+  </div>
+  <div class="top-btns">
+    <button id="btn-restart">↻ Restart</button>
+    <button id="btn-help">? Help</button>
+    <button id="btn-mute" data-muted="0">🔊 Sound On</button>
+    <button id="btn-menu">☰ Menu</button>
+  </div>
+</header>
+
+<main id="battle-ui">
+  <section id="board-wrap">
+    <canvas id="board"></canvas>
+    <div id="banner"></div>
+    <div id="objective">Objective: rout the Ashen Company</div>
+  </section>
+  <aside id="panel">
+    <div class="panel-block">
+      <h3>Turn Order</h3>
+      <div id="turn-order"></div>
+      <div class="legend"><span class="dot player"></span> Heroes <span class="dot enemy"></span> Ashen Company · fastest acts first</div>
+    </div>
+    <div class="panel-block" id="unit-card"></div>
+    <div class="panel-block hidden" id="forecast"></div>
+    <div class="panel-block actions">
+      <button id="btn-attack" class="primary hidden">⚔ Attack!</button>
+      <button id="btn-heal" class="primary hidden">✚ Heal!</button>
+      <button id="btn-wait" class="hidden">⏳ Wait</button>
+      <button id="btn-undo" class="hidden">↩ Undo Move</button>
+      <button id="btn-end" class="primary">End Turn ▶</button>
+    </div>
+    <div class="panel-block grow">
+      <h3>Battle Log</h3>
+      <div id="log"></div>
+    </div>
+    <div class="hints">Click: select / move / target · Tab: next hero · E: end turn · Esc: cancel · H: help · M: mute</div>
+  </aside>
+</main>
+
+<section id="title-screen" class="overlay">
+  <div class="title-box">
+    <h1>SKYFALL TACTICS</h1>
+    <p class="tagline">Crown of the Drifting Isles — a turn-based tactics campaign</p>
+    <p class="intro">Warlord Cinder and his Ashen Company are seizing the floating isles one bridge at a time.
+      Command six heroes — Blade, Lancer, Archer, Mage, Knight and Cleric — across three battles.
+      Use forest cover, hilltops and forts, focus your fire, and rout the enemy before they rout you.</p>
+    <div class="title-btns">
+      <button id="btn-play" class="primary big">▶ Play Campaign</button>
+      <button id="btn-how" class="big">How to Play</button>
+    </div>
+    <div id="scenario-cards"></div>
+  </div>
+</section>
+
+<section id="help-screen" class="overlay hidden">
+  <div class="help-box">
+    <h2>How to Play</h2>
+    <div class="help-cols">
+      <div>
+        <h3>Your Turn</h3>
+        <p>Click a hero to see their <b class="blue">movement range (blue)</b> and <b class="red">attack range (red)</b>.
+          Click a blue tile to move, then click a red enemy to see the <b>combat forecast</b> — hit chance, damage,
+          and whether they can counterattack. Click again (or Attack!) to strike. Every hero acts once per turn;
+          press <b>End Turn</b> when your army is done. Enemies counterattack when you stand in their range!</p>
+        <h3>Winning</h3>
+        <p>Rout the whole Ashen Company to win. If every hero falls — or 40 turns pass — you lose.
+          Heroes gain XP for hits and kills and level up (+3 HP, +1 damage every two levels). Levels carry through the campaign.</p>
+        <h3>Controls</h3>
+        <p>Mouse: select / move / target. Keyboard: arrows or WASD move the cursor, Enter confirms, Esc cancels,
+          Tab jumps to the next ready hero, E ends the turn, H help, M mute.</p>
+      </div>
+      <div>
+        <h3>Terrain</h3>
+        <ul class="terrain-list">
+          <li><i class="sw plain"></i> Plain — normal ground.</li>
+          <li><i class="sw forest"></i> Forest — +2 defense, 15% evade, costs 2 to enter.</li>
+          <li><i class="sw hill"></i> Hill — +1 defense, +10 accuracy; Archers +1 range.</li>
+          <li><i class="sw fort"></i> Fort — +3 defense, heals 3 HP each turn.</li>
+          <li><i class="sw water"></i> River &amp; Cliff — impassable. Bridges cross rivers.</li>
+        </ul>
+        <h3>Classes</h3>
+        <ul class="terrain-list">
+          <li><b>Blade</b> — balanced swordfighter.</li>
+          <li><b>Lancer</b> — spear range 1-2, +4 vs Knights, fastest.</li>
+          <li><b>Archer</b> — bow range 2-3 (2-4 on hills), helpless in melee.</li>
+          <li><b>Mage</b> — storm magic splashes 4 onto neighbours.</li>
+          <li><b>Knight</b> — tank; adjacent allies take 2 less damage.</li>
+          <li><b>Cleric</b> — heals 10 HP at range 1-2.</li>
+        </ul>
+      </div>
+    </div>
+    <button id="btn-help-close" class="primary big">Back to Battle</button>
+  </div>
+</section>
+
+<section id="result-screen" class="overlay hidden">
+  <div class="result-box">
+    <h2 id="result-title">VICTORY!</h2>
+    <p id="result-text"></p>
+    <div id="result-stats"></div>
+    <div class="title-btns">
+      <button id="btn-next" class="primary big">Next Scenario ▶</button>
+      <button id="btn-replay" class="big">↻ Replay</button>
+      <button id="btn-result-menu" class="big">Scenario Select</button>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
