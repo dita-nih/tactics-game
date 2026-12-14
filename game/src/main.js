@@ -224,7 +224,26 @@ function refreshHud() {
   if (pendingTarget && selected) {
     fc.innerHTML = forecastHtml(selected, pendingTarget);
     fc.classList.remove('hidden');
-  } else fc.classList.add('hidden');
+    // mirror the forecast onto the board: damage chip over the defender,
+    // counter chip over the attacker when the defender can answer
+    const f = forecast(state, selected, pendingTarget);
+    view.damageChips = [{
+      x: pendingTarget.x, y: pendingTarget.y,
+      text: `${f.dMin}-${f.dMax} dmg · ${f.hit}%${f.kills ? ' · LETHAL' : ''}`,
+      tone: 'good',
+    }];
+    if (f.canCounter) {
+      view.damageChips.push({
+        x: selected.x, y: selected.y,
+        text: `counter ${f.cMin}-${f.cMax} · ${f.counterHit}%`,
+        tone: 'bad',
+        below: true, // attacker and defender are adjacent: stack, don't overlap
+      });
+    }
+  } else {
+    fc.classList.add('hidden');
+    view.damageChips = null;
+  }
 
   $('btn-attack').classList.toggle('hidden', !pendingTarget);
   $('btn-heal').classList.toggle('hidden', !pendingHeal);
@@ -548,29 +567,49 @@ function setupShot(name) {
   view.time = clock;
   const hideBanner = () => $('banner').classList.remove('show');
   if (name === 'cover') {
-    startScenario(0, {});
+    // Crown of the Sky-Isle, mid-clash: cliffs split the field, both forts
+    // held, Warlord Cinder in Bram's reach with the forecast open, storm
+    // splash and fresh damage numbers on the board.
+    startScenario(2, { 0: 2, 1: 2, 2: 2, 3: 1, 4: 2, 5: 1, 6: 1, 7: 1 });
     hideBanner();
-    state.turn = 3;
-    place(byName('Tomas'), 6, 4); // Lancer on the bridge approach, selected
-    place(byName('Sera'), 5, 5, 19);
-    place(byName('Wren'), 4, 3);
-    place(byName('Ilia'), 4, 6, 12);
-    place(byName('Bram'), 6, 5, 27);
-    place(byName('Mina'), 4, 4);
-    place(byName('Rusk'), 8, 4, 17); // in Tomas's spear range: red target
-    place(byName('Doran'), 9, 5);
-    place(byName('Varga'), 9, 3, 15);
-    place(byName('Hollis'), 10, 2);
-    place(byName('Sable'), 10, 6);
-    place(byName('Fenna'), 11, 5);
-    state.log.push('Tomas holds the bridgehead — Rusk is in spear range.');
+    state.turn = 5;
+    place(byName('Bram'), 9, 4, 24); // Knight selected, guarding the pass
+    place(byName('Sera'), 8, 5, 19);
+    place(byName('Tomas'), 7, 3, 16);
+    place(byName('Wren'), 6, 4); // Archer on the hill: range 2-4
+    place(byName('Ilia'), 6, 6, 13);
+    place(byName('Mina'), 7, 5, 15);
+    place(byName('Kaito'), 8, 3, 21);
+    place(byName('Pell'), 5, 5, 12);
+    place(byName('Warlord Cinder'), 10, 4, 26); // boss, forecast target
+    place(byName('Doran'), 10, 5, 20);
+    place(byName('Rusk'), 9, 6, 14);
+    place(byName('Varga'), 9, 3, 18);
+    place(byName('Hollis'), 11, 2);
+    place(byName('Sable'), 11, 7, 11);
+    place(byName('Fenna'), 12, 5);
+    place(byName('Marek'), 9, 7, 9);
+    place(byName('Odile'), 10, 8);
+    view.effects = [
+      { kind: 'burst', x: 10, y: 5, t0: 1.82, dur: 0.5, seed: 11, color: '#c99aff' },
+      { kind: 'slash', x: 9, y: 6, t0: 1.86, dur: 0.5 },
+      { kind: 'sparkle', x: 6, y: 6, t0: 1.8, dur: 0.6 },
+    ];
+    view.floaters = [
+      { text: '-9', x: 10, y: 5, color: '#d9b3ff', big: true, t0: 1.84 },
+      { text: '-6', x: 9, y: 6, color: '#ffb04d', big: false, t0: 1.88 },
+      { text: '+10', x: 6, y: 6, color: '#8ff5b0', big: false, t0: 1.82 },
+    ];
+    state.log.push('Wren snipes from the hill — Hollis driven back.');
+    state.log.push('Ilia storms the pass: splash catches Doran.');
+    state.log.push('Mina mends Ilia (+10). Bram advances on Warlord Cinder — forecast open.');
     logShown = 0; $('log').innerHTML = '';
-    selected = byName('Tomas');
-    cursor = { x: 7, y: 4 };
+    selected = byName('Bram');
+    cursor = { x: 10, y: 4 };
     view.cursor = cursor;
-    hover = { x: 7, y: 4 };
+    hover = { x: 10, y: 4 };
     computeRanges();
-    updatePathPreview();
+    pendingTarget = byName('Warlord Cinder');
     refreshHud();
   } else if (name === 'battle') {
     startScenario(0, {});
